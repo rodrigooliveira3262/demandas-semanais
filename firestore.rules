@@ -1,12 +1,12 @@
 rules_version = '2';
 // REGRAS DE SEGURANÇA — cole no Firebase: Firestore Database > Regras > Publicar.
-// Troque SEU_EMAIL_MASTER pelo mesmo e-mail que você pôs em config.js (tudo em minúsculas).
+// Troque rodrigooliveira3262@gmail.com pelo mesmo e-mail que você pôs em config.js (tudo em minúsculas).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isMaster() {
       return request.auth != null
-        && request.auth.token.email == 'SEU_EMAIL_MASTER'
+        && request.auth.token.email == 'rodrigooliveira3262@gmail.com'
         && request.auth.token.firebase.sign_in_second_factor == 'totp';
     }
     // O login do funcionário vem do e-mail interno: login+versao@usuarios.demandas.app
