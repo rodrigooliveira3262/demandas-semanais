@@ -1,0 +1,48 @@
+rules_version = '2';
+// REGRAS DE SEGURANÇA — cole no Firebase: Firestore Database > Regras > Publicar.
+// Troque SEU_EMAIL_MASTER pelo mesmo e-mail que você pôs em config.js (tudo em minúsculas).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isMaster() {
+      return request.auth != null
+        && request.auth.token.email == 'SEU_EMAIL_MASTER'
+        && request.auth.token.firebase.sign_in_second_factor == 'totp';
+    }
+    // O login do funcionário vem do e-mail interno: login+versao@usuarios.demandas.app
+    function myLogin() {
+      return request.auth.token.email.split('@')[0].split('[+]')[0];
+    }
+    function isUser() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/logins/$(myLogin()))
+        && get(/databases/$(database)/documents/logins/$(myLogin())).data.authEmail == request.auth.token.email
+        && get(/databases/$(database)/documents/logins/$(myLogin())).data.ativo == true;
+    }
+
+    // Tela de login consulta um login por vez; só o master lista e altera.
+    match /logins/{login} {
+      allow get: if true;
+      allow list, write: if isMaster();
+    }
+
+    // Cadastros: todos os liberados leem; só o master altera.
+    match /cidades/{id} {
+      allow read: if isMaster() || isUser();
+      allow write: if isMaster();
+    }
+    match /areas/{id} {
+      allow read: if isMaster() || isUser();
+      allow write: if isMaster();
+    }
+
+    // Dados de cada pessoa: só ela e o master.
+    match /usuarios/{login} {
+      allow read: if isMaster() || (isUser() && myLogin() == login);
+      allow write: if isMaster();
+      match /itens/{item} {
+        allow read, write: if isMaster() || (isUser() && myLogin() == login);
+      }
+    }
+  }
+}
