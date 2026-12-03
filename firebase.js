@@ -20,7 +20,7 @@ if(configurado){
  const col=p=>({path:p,
   add:async d=>{const r=doc(collection(fs,p));await fila(setDoc(r,d));return{id:r.id}},
   doc:id=>{const r=id?doc(fs,p,id):doc(collection(fs,p));return{id:r.id,
-   set:d=>fila(setDoc(r,d)),update:d=>fila(updateDoc(r,d)),delete:()=>fila(deleteDoc(r)),
+   set:d=>fila(setDoc(r,d)),setAgora:d=>setDoc(r,d),update:d=>fila(updateDoc(r,d)),delete:()=>fila(deleteDoc(r)),
    get:async()=>{const s=await getDoc(r);return{exists:s.exists(),data:()=>s.data()}}}},
   onSnapshot:(n,e)=>onSnapshot(collection(fs,p),s=>n(wrap(s)),e)});
  let sec=null;
